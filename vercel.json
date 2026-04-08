@@ -1,0 +1,12 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "framework": "nextjs",
+  "env": {
+    "DEEPSEEK_API_KEY": "@deepseek-api-key"
+  },
+  "regions": ["iad1"],
+  "github": {
+    "silent": true
+  }
+}

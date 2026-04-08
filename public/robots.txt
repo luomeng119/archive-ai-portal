@@ -1,0 +1,10 @@
+# robots.txt - 档案AI知识门户
+User-agent: *
+Allow: /
+
+# 禁止爬取 API 和动态资源
+Disallow: /api/
+Disallow: /_next/
+Disallow: /models/
+
+Sitemap: http://localhost:30309/sitemap.xml

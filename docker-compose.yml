@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: archive-ai-portal
+    ports:
+      - "30309:3000"
+    environment:
+      - NODE_ENV=production
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-sk-8a7cf95b84ad455482aeecd55e4bccaa}
+      - NEXT_PUBLIC_APP_URL=http://localhost:30309
+      - NEXT_PUBLIC_APP_NAME=档案AI知识门户
+      - NEXT_PUBLIC_APP_BRAND=档案AI共学社
+      - NEXT_PUBLIC_APP_PHONE=18701608563
+      - API_ACCESS_KEY=${API_ACCESS_KEY:-archive-ai-2026-secret-key}
+      - NEXT_PUBLIC_API_ACCESS_KEY=${NEXT_PUBLIC_API_ACCESS_KEY:-archive-ai-2026-secret-key}
+      - JWT_SECRET=${JWT_SECRET:-archive-ai-jwt-secret-key-2026-change-in-production}
+      - WECHAT_APP_ID=${WECHAT_APP_ID:-wx0bab9159f4ab0078}
+      - WECHAT_APP_SECRET=${WECHAT_APP_SECRET:-a447eac77d5a9fd7dff8df0f75a8f0be}
+    volumes:
+      # SQLite 数据库文件持久化（知识库数据）
+      - ./data:/app/data
+      # Live2D 模型文件（只读挂载，优先使用宿主机文件）
+      - ./public/models:/app/public/models:ro
+      - ./public/libs:/app/public/libs:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - archive-ai-network
+
+networks:
+  archive-ai-network:
+    name: archive-ai-network
