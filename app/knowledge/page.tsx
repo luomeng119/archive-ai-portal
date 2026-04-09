@@ -14,17 +14,19 @@ import { Input } from "@/components/ui/input";
 
 // ── 类型定义 ────────────────────────────────────────
 interface KnowledgeRecord {
-  id: string;
+  id: number;
   title: string;
   category: string;
   subcategory: string;
   content?: string;
   content_preview?: string;
-  source_file: string;
-  file_type: string;
-  char_count: number;
-  keywords: string[];
-  created_at: string;
+  source: string;
+  sourceUrl?: string;
+  fileType: string;
+  charCount: number;
+  tags: string;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 interface KnowledgeStats {
@@ -69,7 +71,7 @@ export default function KnowledgePage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("全部");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
@@ -375,9 +377,9 @@ export default function KnowledgePage() {
                                 </Badge>
                                 <Badge
                                   variant="secondary"
-                                  className={`text-xs ${FILE_TYPE_COLORS[record.file_type] || ""}`}
+                                  className={`text-xs ${FILE_TYPE_COLORS[record.fileType] || ""}`}
                                 >
-                                  {record.file_type.toUpperCase()}
+                                  {(record.fileType || '').toUpperCase()}
                                 </Badge>
                               </div>
 
@@ -388,14 +390,14 @@ export default function KnowledgePage() {
                               <div className="flex items-center gap-3 flex-wrap">
                                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                                   <File className="h-3 w-3" />
-                                  {record.source_file.split("/").pop()}
+                                  {record.source || '-'}
                                 </span>
                                 <span className="text-xs text-muted-foreground flex items-center gap-1">
                                   <Hash className="h-3 w-3" />
-                                  {fmtNum(record.char_count)} 字符
+                                  {fmtNum(record.charCount)} 字符
                                 </span>
                                 <div className="flex items-center gap-1 flex-wrap">
-                                  {record.keywords.slice(0, 5).map((kw) => (
+                                  {(() => { try { const t = JSON.parse(record.tags || '[]'); return t.slice(0, 5).map((kw: string) => (
                                     <span
                                       key={kw}
                                       className="inline-flex items-center px-1.5 py-0.5 rounded bg-muted text-xs text-muted-foreground"
@@ -403,7 +405,9 @@ export default function KnowledgePage() {
                                       <Tag className="h-2.5 w-2.5 mr-0.5" />
                                       {kw}
                                     </span>
-                                  ))}
+                                  ));
+                                  } catch { return null; }
+                                })()}
                                 </div>
                               </div>
                             </div>
@@ -419,9 +423,9 @@ export default function KnowledgePage() {
                                 <span>·</span>
                                 <span>子分类: {record.subcategory}</span>
                                 <span>·</span>
-                                <span>来源: {record.source_file}</span>
+                                <span>来源: {record.source || '-'}</span>
                                 <span>·</span>
-                                <span>创建: {record.created_at}</span>
+                                <span>创建: {record.createdAt || '-'}</span>
                               </div>
                               <div
                                 className="prose prose-sm max-w-none text-sm leading-relaxed bg-white p-4 rounded-lg border"

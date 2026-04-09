@@ -36,13 +36,15 @@ export async function GET(request: NextRequest) {
       conditions.push(eq(standards.stdType, type));
     }
 
-    // 搜索
+    // 搜索（编号、名称、部门、全文）
     if (q) {
       conditions.push(
         or(
           like(standards.stdNumber, `%${q}%`),
           like(standards.stdName, `%${q}%`),
-          like(standards.department, `%${q}%`)
+          like(standards.department, `%${q}%`),
+          like(standards.fullText, `%${q}%`),
+          like(standards.contentSummary, `%${q}%`)
         )
       );
     }
