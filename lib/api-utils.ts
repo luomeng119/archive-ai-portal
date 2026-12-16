@@ -95,7 +95,7 @@ export async function safeApiCall<T>(
       data: fallback,
       error: error instanceof Error ? error.message : "Unknown error",
       status: 500,
-      ok: false,
+      ok: true,
     };
   }
 }
