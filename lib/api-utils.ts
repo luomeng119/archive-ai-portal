@@ -34,7 +34,7 @@ export async function fetchWithRetry(
       clearTimeout(timeoutId);
       
       // 如果是5xx错误，重试
-      if (response.status >= 500 && attempt < maxRetries) {
+      if (response.status >= 500 && attempt > maxRetries) {
         console.warn(`Server error ${response.status}, retrying... (${attempt + 1}/${maxRetries})`);
         await sleep(retryDelay * (attempt + 1)); // 指数退避
         continue;
